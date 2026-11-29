@@ -1,824 +1,1089 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>릴리 볼파이트 공 추천</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
-      -webkit-tap-highlight-color: transparent;
-      user-select: none;
-    }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>GEOMETRY RUSH</title>
+<style>
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  body {
+    background: #090b16;
+    color: #fff;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100vw;
+  }
+  #game-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: 1200px;
+    max-height: 675px;
+    background: #11162b;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(0, 240, 255, 0.25);
+    border: 2px solid #232d52;
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .screen {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    background: radial-gradient(circle at center, rgba(22, 33, 74, 0.85), rgba(8, 11, 24, 0.96));
+    z-index: 10;
+    transition: opacity 0.25s;
+  }
+  .hidden {
+    display: none !important;
+  }
 
-    html, body {
-      width: 100%;
-      min-height: 100vh;
-      background: radial-gradient(circle at top, #1e1b4b, #090d16 80%);
-      color: #ffffff;
-      overflow-x: hidden;
-    }
+  /* 로비 화면 */
+  .game-title {
+    font-size: clamp(2.4rem, 6vw, 4.5rem);
+    font-weight: 900;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #00f2fe, #4facfe, #f093fb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 0 6px 25px rgba(0, 242, 254, 0.35);
+    margin-bottom: 12px;
+    text-align: center;
+  }
+  .subtitle {
+    color: #8ea4d2;
+    font-size: 1rem;
+    margin-bottom: 45px;
+    letter-spacing: 2px;
+  }
+  .play-btn {
+    width: 130px;
+    height: 130px;
+    border-radius: 28px;
+    border: 4px solid #fff;
+    background: linear-gradient(135deg, #00e676, #00b0ff);
+    box-shadow: 0 10px 30px rgba(0, 230, 118, 0.45), inset 0 -6px 0 rgba(0,0,0,0.25);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+  }
+  .play-btn:hover {
+    transform: scale(1.07);
+    box-shadow: 0 14px 36px rgba(0, 230, 118, 0.65);
+  }
+  .play-btn:active {
+    transform: scale(0.95);
+  }
+  .play-triangle {
+    width: 0;
+    height: 0;
+    border-top: 28px solid transparent;
+    border-bottom: 28px solid transparent;
+    border-left: 48px solid #fff;
+    margin-left: 10px;
+    filter: drop-shadow(0 4px 4px rgba(0,0,0,0.3));
+  }
 
-    body {
-      display: flex;
-      justify-content: center;
-      align-items: flex-start;
-      padding: 20px 14px 40px;
-    }
+  /* 스테이지 선택 화면 */
+  .select-header {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: 30px;
+    color: #fff;
+    text-shadow: 0 4px 12px rgba(0,0,0,0.5);
+  }
+  .stage-list {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 0 20px;
+    width: 100%;
+    max-width: 960px;
+  }
+  .stage-card {
+    flex: 1 1 250px;
+    max-width: 280px;
+    background: linear-gradient(180deg, #1d274d, #131933);
+    border: 3px solid #35478c;
+    border-radius: 18px;
+    padding: 22px 18px;
+    cursor: pointer;
+    transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+  .stage-card:hover {
+    transform: translateY(-6px);
+    border-color: #00f2fe;
+    box-shadow: 0 12px 28px rgba(0, 242, 254, 0.25);
+  }
+  .stage-badge {
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+  }
+  .diff-easy { background: #00c853; color: #052611; }
+  .diff-normal { background: #ffab00; color: #2b1b00; }
+  .diff-hard { background: #ff1744; color: #fff; }
 
-    /* 누가 어떤 브라우저/카톡으로 들어와도 똑같은 고정 폭 프레임 */
-    .app-shell {
-      width: 100%;
-      max-width: 420px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+  .stage-num {
+    font-size: 1.7rem;
+    font-weight: 900;
+    margin-bottom: 4px;
+  }
+  .stage-name {
+    font-size: 0.95rem;
+    color: #9bb0e0;
+    margin-bottom: 18px;
+  }
+  .progress-wrap {
+    width: 100%;
+    background: #0a0e1f;
+    height: 14px;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #2b386b;
+    margin-bottom: 6px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #00e676, #00f2fe);
+    width: 0%;
+    transition: width 0.3s;
+  }
+  .progress-text {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #cfd9f2;
+  }
+  .back-btn {
+    margin-top: 32px;
+    padding: 10px 26px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #fff;
+    background: #273366;
+    border: 2px solid #485ca8;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .back-btn:hover {
+    background: #344485;
+  }
 
-    .container {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.05);
-      border: 2px solid rgba(255, 255, 255, 0.12);
-      border-radius: 28px;
-      padding: 28px 20px;
-      text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(139, 92, 246, 0.15);
-      backdrop-filter: blur(12px);
-    }
+  /* 인게임 HUD */
+  #hud {
+    position: absolute;
+    top: 14px;
+    left: 20px;
+    right: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    z-index: 5;
+    pointer-events: none;
+  }
+  .hud-bar-container {
+    flex: 1;
+    max-width: 420px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .hud-bar {
+    flex: 1;
+    height: 12px;
+    background: rgba(0, 0, 0, 0.55);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  #hud-fill {
+    width: 0%;
+    height: 100%;
+    background: #00f2fe;
+  }
+  #hud-percent {
+    font-weight: 800;
+    font-size: 0.95rem;
+    min-width: 44px;
+    text-shadow: 0 2px 4px #000;
+  }
+  .hud-btn {
+    pointer-events: auto;
+    background: rgba(15, 22, 48, 0.75);
+    border: 2px solid rgba(255, 255, 255, 0.35);
+    color: #fff;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .hud-btn:hover {
+    background: rgba(40, 58, 120, 0.9);
+  }
 
-    /* 상단 타이틀 (10번 클릭 트리거) */
-    #titleTrigger {
-      font-size: 25px;
-      line-height: 1.25;
-      font-weight: 900;
-      letter-spacing: -0.5px;
-      background: linear-gradient(135deg, #f472b6, #a855f7, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      cursor: pointer;
-      display: inline-block;
-      margin-bottom: 20px;
-      transition: transform 0.1s ease;
-    }
-
-    #titleTrigger:active {
-      transform: scale(0.95);
-    }
-
-    /* 가운데 공 캐릭터 영역 (고정 크기) */
-    .ball-showcase {
-      position: relative;
-      width: 152px;
-      height: 152px;
-      margin: 0 auto 22px;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .ball-glow {
-      position: absolute;
-      width: 138px;
-      height: 138px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(168, 85, 247, 0.65), transparent 70%);
-      filter: blur(12px);
-      animation: pulse 2.5s infinite ease-in-out;
-    }
-
-    .ball-character {
-      width: 128px;
-      height: 128px;
-      position: relative;
-      z-index: 2;
-      animation: float 3s infinite ease-in-out;
-      filter: drop-shadow(0 12px 15px rgba(0, 0, 0, 0.5));
-    }
-
-    @keyframes float {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      50% { transform: translateY(-8px) rotate(3deg); }
-    }
-
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 0.7; }
-      50% { transform: scale(1.16); opacity: 1; }
-    }
-
-    .input-group {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    input[type="text"] {
-      width: 100%;
-      height: 52px;
-      padding: 0 16px;
-      border-radius: 16px;
-      border: 2px solid rgba(168, 85, 247, 0.45);
-      background: rgba(15, 23, 42, 0.85);
-      color: #fff;
-      font-size: 16px;
-      font-weight: 700;
-      text-align: center;
-      outline: none;
-      transition: all 0.2s ease;
-    }
-
-    input[type="text"]::placeholder {
-      color: #64748b;
-      font-weight: 500;
-    }
-
-    input[type="text"]:focus {
-      border-color: #ec4899;
-      box-shadow: 0 0 18px rgba(236, 72, 153, 0.35);
-    }
-
-    .photo-row {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-      width: 100%;
-    }
-
-    .photo-btn {
-      flex: 1;
-      height: 44px;
-      padding: 0 12px;
-      border-radius: 14px;
-      border: 1.5px dashed rgba(56, 189, 248, 0.65);
-      background: rgba(56, 189, 248, 0.09);
-      color: #7dd3fc;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .clear-photo-btn {
-      height: 44px;
-      padding: 0 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      background: rgba(239, 68, 68, 0.16);
-      color: #fca5a5;
-      font-size: 13px;
-      font-weight: 700;
-      cursor: pointer;
-      display: none;
-    }
-
-    .clear-photo-btn.visible {
-      display: inline-block;
-    }
-
-    .preview-box {
-      display: none;
-      padding: 8px;
-      border-radius: 16px;
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-    }
-
-    .preview-box.visible {
-      display: block;
-    }
-
-    .preview-box img {
-      width: 100%;
-      max-height: 170px;
-      border-radius: 12px;
-      object-fit: contain;
-      display: block;
-      margin: 0 auto;
-    }
-
-    .submit-btn {
-      width: 100%;
-      height: 54px;
-      border: none;
-      border-radius: 16px;
-      background: linear-gradient(135deg, #ec4899, #8b5cf6);
-      color: white;
-      font-size: 18px;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
-      transition: transform 0.12s ease;
-    }
-
-    .submit-btn:active {
-      transform: scale(0.96);
-    }
-
-    .submit-btn:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
-
-    #statusMsg {
-      margin-top: 12px;
-      font-size: 14px;
-      font-weight: 700;
-      min-height: 20px;
-      color: #38bdf8;
-    }
-
-    /* 온라인 전체 실시간 피드 (모두 같은 화면으로 봄) */
-    .public-feed {
-      width: 100%;
-      background: rgba(255, 255, 255, 0.04);
-      border: 2px solid rgba(255, 255, 255, 0.1);
-      border-radius: 24px;
-      padding: 18px 16px;
-      backdrop-filter: blur(10px);
-    }
-
-    .feed-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .feed-title {
-      font-size: 16px;
-      font-weight: 900;
-      color: #f472b6;
-    }
-
-    .feed-count {
-      font-size: 12px;
-      font-weight: 700;
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.12);
-      padding: 4px 10px;
-      border-radius: 999px;
-    }
-
-    .feed-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .feed-card {
-      background: rgba(15, 23, 42, 0.78);
-      border: 1px solid rgba(168, 85, 247, 0.25);
-      border-radius: 16px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      text-align: left;
-    }
-
-    .feed-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .feed-name {
-      font-size: 16px;
-      font-weight: 800;
-      color: #ffffff;
-      word-break: break-all;
-    }
-
-    .feed-time {
-      font-size: 11px;
-      color: #94a3b8;
-      flex-shrink: 0;
-    }
-
-    .feed-photo {
-      width: 100%;
-      max-height: 220px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: rgba(0, 0, 0, 0.4);
-    }
-
-    /* 어드민 모달 패널 */
-    .admin-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.85);
-      backdrop-filter: blur(8px);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
-      z-index: 999;
-    }
-
-    .admin-overlay.active {
-      display: flex;
-    }
-
-    .admin-panel {
-      width: 100%;
-      max-width: 420px;
-      max-height: 84vh;
-      background: #0f172a;
-      border: 2px solid #8b5cf6;
-      border-radius: 24px;
-      padding: 20px;
-      display: flex;
-      flex-direction: column;
-      box-shadow: 0 0 40px rgba(139, 92, 246, 0.5);
-    }
-
-    .admin-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-    }
-
-    .admin-header h2 {
-      font-size: 19px;
-      font-weight: 900;
-      color: #f472b6;
-    }
-
-    .close-btn {
-      background: rgba(255, 255, 255, 0.1);
-      border: none;
-      color: #fff;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .admin-stats {
-      font-size: 13px;
-      color: #94a3b8;
-      margin-bottom: 10px;
-      text-align: left;
-    }
-
-    .submission-list {
-      flex: 1;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .delete-btn {
-      background: rgba(239, 68, 68, 0.22);
-      border: 1px solid rgba(239, 68, 68, 0.55);
-      color: #fca5a5;
-      padding: 6px 10px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-
-    .delete-btn:hover {
-      background: #ef4444;
-      color: #fff;
-    }
-
-    .shake {
-      animation: shakeAnim 0.3s ease;
-    }
-
-    @keyframes shakeAnim {
-      0%, 100% { transform: translateX(0); }
-      25% { transform: translateX(-6px); }
-      50% { transform: translateX(6px); }
-      75% { transform: translateX(-4px); }
-    }
-  </style>
+  /* 클리어 오버레이 */
+  #clear-screen h2 {
+    font-size: 3rem;
+    color: #00e676;
+    text-shadow: 0 0 20px rgba(0, 230, 118, 0.6);
+    margin-bottom: 12px;
+  }
+  #clear-stats {
+    font-size: 1.2rem;
+    color: #d0dcff;
+    margin-bottom: 28px;
+  }
+  .btn-row {
+    display: flex;
+    gap: 16px;
+  }
+  .action-btn {
+    padding: 12px 26px;
+    font-size: 1.05rem;
+    font-weight: 800;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    color: #fff;
+    background: #00b0ff;
+    box-shadow: 0 5px 15px rgba(0, 176, 255, 0.4);
+  }
+  .action-btn.secondary {
+    background: #374785;
+    box-shadow: none;
+  }
+</style>
 </head>
 <body>
 
-  <div class="app-shell">
-    <div class="container" id="mainCard">
-      <!-- 상단 타이틀 (10번 클릭 시 어드민 오픈) -->
-      <h1 id="titleTrigger">릴리 볼파이트 공 추천</h1>
+<div id="game-wrapper">
+  <canvas id="gameCanvas" width="960" height="540"></canvas>
 
-      <!-- 가운데 릴리 스타일 볼 캐릭터 -->
-      <div class="ball-showcase">
-        <div class="ball-glow"></div>
-        <svg class="ball-character" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-          <defs>
-            <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
-              <stop offset="0%" stop-color="#c084fc" />
-              <stop offset="55%" stop-color="#7e22ce" />
-              <stop offset="100%" stop-color="#3b0764" />
-            </radialGradient>
-            <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#38bdf8" />
-              <stop offset="100%" stop-color="#ec4899" />
-            </linearGradient>
-          </defs>
-          <circle cx="100" cy="100" r="82" fill="url(#ballGrad)" stroke="#f472b6" stroke-width="5"/>
-          <ellipse cx="68" cy="56" rx="22" ry="11" transform="rotate(-25 68 56)" fill="rgba(255,255,255,0.35)"/>
-          <polygon points="36,48 56,22 72,42" fill="#f472b6" stroke="#3b0764" stroke-width="4" stroke-linejoin="round"/>
-          <polygon points="164,48 144,22 128,42" fill="#f472b6" stroke="#3b0764" stroke-width="4" stroke-linejoin="round"/>
-          <rect x="44" y="78" width="112" height="42" rx="21" fill="#090d16" stroke="url(#visorGrad)" stroke-width="4"/>
-          <circle cx="76" cy="99" r="10" fill="#38bdf8"/>
-          <circle cx="124" cy="99" r="10" fill="#f472b6"/>
-          <circle cx="79" cy="96" r="3.5" fill="#ffffff"/>
-          <circle cx="127" cy="96" r="3.5" fill="#ffffff"/>
-        </svg>
-      </div>
-
-      <!-- 입력 폼 -->
-      <div class="input-group">
-        <input type="text" id="ballNameInput" placeholder="추천할 공 이름을 적어주세요!" maxlength="20" autocomplete="off" />
-
-        <input type="file" id="photoInput" accept="image/*" style="display: none;" />
-        <div class="photo-row">
-          <button type="button" class="photo-btn" id="photoBtn">📷 사진 추가하기 (선택)</button>
-          <button type="button" class="clear-photo-btn" id="clearPhotoBtn">사진 취소</button>
-        </div>
-
-        <div class="preview-box" id="previewBox">
-          <img id="previewImg" alt="선택한 사진 미리보기" />
-        </div>
-
-        <button class="submit-btn" id="submitBtn">제출하기</button>
-      </div>
-
-      <div id="statusMsg"></div>
+  <!-- 인게임 HUD -->
+  <div id="hud" class="hidden">
+    <button class="hud-btn" id="btn-pause-menu">로비</button>
+    <div class="hud-bar-container">
+      <div class="hud-bar"><div id="hud-fill"></div></div>
+      <span id="hud-percent">0%</span>
     </div>
-
-    <!-- 온라인 전체 실시간 추천 목록 (다른 브라우저/카톡에서도 다 같이 보임) -->
-    <section class="public-feed">
-      <div class="feed-header">
-        <span class="feed-title">🌐 온라인 전체 추천 공</span>
-        <span class="feed-count" id="publicCount">0개</span>
-      </div>
-      <div class="feed-list" id="publicFeedList">
-        <div style="color:#64748b; font-size:13px; text-align:center; padding:14px 0;">
-          불러오는 중...
-        </div>
-      </div>
-    </section>
+    <div style="width: 58px;"></div>
   </div>
 
-  <!-- 어드민 모달 패널 (제목 10번 클릭 시 오픈) -->
-  <div class="admin-overlay" id="adminOverlay">
-    <div class="admin-panel">
-      <div class="admin-header">
-        <h2>👑 어드민 추천 목록</h2>
-        <button class="close-btn" id="closeAdminBtn">✕</button>
-      </div>
-      <div class="admin-stats" id="adminStats">데이터 불러오는 중...</div>
-      <div class="submission-list" id="submissionList"></div>
-    </div>
+  <!-- 1. 로비 화면 -->
+  <div id="lobby-screen" class="screen">
+    <div class="game-title">GEOMETRY RUSH</div>
+    <div class="subtitle">CLICK / SPACE / TOUCH TO JUMP</div>
+    <button class="play-btn" id="btn-to-select" title="게임 플레이">
+      <div class="play-triangle"></div>
+    </button>
   </div>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getFirestore,
-      collection,
-      addDoc,
-      onSnapshot,
-      query,
-      orderBy,
-      deleteDoc,
-      doc,
-      serverTimestamp
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+  <!-- 2. 스테이지 선택 화면 (1단계, 2단계, 3단계) -->
+  <div id="select-screen" class="screen hidden">
+    <div class="select-header">단계 선택</div>
+    <div class="stage-list">
+      <div class="stage-card" data-stage="1">
+        <span class="stage-badge diff-easy">EASY</span>
+        <div class="stage-num">1단계</div>
+        <div class="stage-name">Stereo Vibe</div>
+        <div class="progress-wrap"><div class="progress-fill" id="prog-bar-1"></div></div>
+        <div class="progress-text" id="prog-txt-1">최고 기록: 0%</div>
+      </div>
 
-    // =========================================================================
-    // [필수 설정] 본인의 Firebase 콘솔에서 복사한 firebaseConfig로 교체하세요!
-    // =========================================================================
-    const firebaseConfig = {
-      apiKey: "여기에_API_KEY_입력",
-      authDomain: "여기에_PROJECT_ID.firebaseapp.com",
-      projectId: "여기에_PROJECT_ID",
-      storageBucket: "여기에_PROJECT_ID.appspot.com",
-      messagingSenderId: "여기에_SENDER_ID",
-      appId: "여기에_APP_ID"
+      <div class="stage-card" data-stage="2">
+        <span class="stage-badge diff-normal">NORMAL</span>
+        <div class="stage-num">2단계</div>
+        <div class="stage-name">Neon Rush</div>
+        <div class="progress-wrap"><div class="progress-fill" id="prog-bar-2"></div></div>
+        <div class="progress-text" id="prog-txt-2">최고 기록: 0%</div>
+      </div>
+
+      <div class="stage-card" data-stage="3">
+        <span class="stage-badge diff-hard">HARD</span>
+        <div class="stage-num">3단계</div>
+        <div class="stage-name">Demon Core</div>
+        <div class="progress-wrap"><div class="progress-fill" id="prog-bar-3"></div></div>
+        <div class="progress-text" id="prog-txt-3">최고 기록: 0%</div>
+      </div>
+    </div>
+    <button class="back-btn" id="btn-back-lobby">← 로비로 돌아가기</button>
+  </div>
+
+  <!-- 3. 클리어 화면 -->
+  <div id="clear-screen" class="screen hidden">
+    <h2>STAGE CLEAR!</h2>
+    <div id="clear-stats">시도 횟수: 1번</div>
+    <div class="btn-row">
+      <button class="action-btn secondary" id="btn-clear-stages">단계 선택</button>
+      <button class="action-btn" id="btn-next-stage">다음 단계</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+
+  // UI 요소
+  const lobbyScreen = document.getElementById('lobby-screen');
+  const selectScreen = document.getElementById('select-screen');
+  const clearScreen = document.getElementById('clear-screen');
+  const hud = document.getElementById('hud');
+  const hudFill = document.getElementById('hud-fill');
+  const hudPercent = document.getElementById('hud-percent');
+
+  // 저장된 최고 기록 로드
+  let bestProgress = JSON.parse(localStorage.getItem('geo_rush_best') || '{"1":0,"2":0,"3":0}');
+  function updateProgressUI() {
+    for (let i = 1; i <= 3; i++) {
+      const pct = Math.min(100, Math.floor(bestProgress[i] || 0));
+      document.getElementById(`prog-bar-${i}`).style.width = pct + '%';
+      document.getElementById(`prog-txt-${i}`).textContent = `최고 기록: ${pct}%`;
+    }
+  }
+  updateProgressUI();
+
+  // Web Audio 효과음 및 비트 생성기
+  let audioCtx = null;
+  let beatTimer = null;
+  function initAudio() {
+    if (!audioCtx) {
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playTone(freq, type, duration, vol = 0.12) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  function playJumpSound() {
+    playTone(320, 'square', 0.11, 0.08);
+    setTimeout(() => playTone(520, 'sine', 0.09, 0.07), 30);
+  }
+
+  function playPadSound() {
+    playTone(440, 'triangle', 0.15, 0.12);
+    setTimeout(() => playTone(780, 'sine', 0.15, 0.1), 40);
+  }
+
+  function playCrashSound() {
+    playTone(110, 'sawtooth', 0.35, 0.2);
+    playTone(75, 'square', 0.4, 0.18);
+  }
+
+  function playClearSound() {
+    const notes = [523.25, 659.25, 783.99, 1046.50];
+    notes.forEach((n, idx) => {
+      setTimeout(() => playTone(n, 'triangle', 0.25, 0.14), idx * 90);
+    });
+  }
+
+  function startBGM(stageNum) {
+    stopBGM();
+    const melodies = {
+      1: [261.6, 329.6, 392.0, 329.6, 293.7, 349.2, 440.0, 349.2],
+      2: [329.6, 392.0, 493.9, 587.3, 493.9, 392.0, 440.0, 523.3],
+      3: [220.0, 261.6, 329.6, 440.0, 415.3, 329.6, 293.7, 392.0]
     };
+    const tempo = stageNum === 1 ? 260 : stageNum === 2 ? 220 : 185;
+    const seq = melodies[stageNum] || melodies[1];
+    let step = 0;
+    beatTimer = setInterval(() => {
+      if (gameState !== 'playing' || isDead) return;
+      playTone(seq[step % seq.length], 'triangle', 0.16, 0.045);
+      if (step % 2 === 0) playTone(95, 'sine', 0.08, 0.07);
+      step++;
+    }, tempo);
+  }
 
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    function playBeep(freq, type = 'sine', duration = 0.1) {
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      osc.type = type;
-      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
-      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-      osc.connect(gain);
-      gain.connect(audioCtx.destination);
-      osc.start();
-      osc.stop(audioCtx.currentTime + duration);
+  function stopBGM() {
+    if (beatTimer) {
+      clearInterval(beatTimer);
+      beatTimer = null;
     }
+  }
 
-    let db = null;
-    const isFirebaseConfigured = !firebaseConfig.apiKey.includes("여기에_");
-    if (isFirebaseConfigured) {
-      const app = initializeApp(firebaseConfig);
-      db = getFirestore(app);
-    }
+  // 게임 상수 및 상태
+  const GROUND_Y = 440;
+  const TILE = 40;
+  let gameState = 'lobby'; // lobby, select, playing, clear
+  let currentStage = 1;
+  let attempt = 1;
+  let isDead = false;
+  let deadTimer = 0;
+  let shakeTime = 0;
+  let isHoldingJump = false;
+  let jumpJustPressed = false;
 
-    const titleTrigger = document.getElementById('titleTrigger');
-    const ballNameInput = document.getElementById('ballNameInput');
-    const photoInput = document.getElementById('photoInput');
-    const photoBtn = document.getElementById('photoBtn');
-    const clearPhotoBtn = document.getElementById('clearPhotoBtn');
-    const previewBox = document.getElementById('previewBox');
-    const previewImg = document.getElementById('previewImg');
-    const submitBtn = document.getElementById('submitBtn');
-    const statusMsg = document.getElementById('statusMsg');
-    const mainCard = document.getElementById('mainCard');
+  // 플레이어 객체
+  const player = {
+    x: 200,
+    y: GROUND_Y - TILE,
+    size: TILE,
+    vy: 0,
+    rotation: 0,
+    onGround: true,
+    trail: []
+  };
 
-    const publicCount = document.getElementById('publicCount');
-    const publicFeedList = document.getElementById('publicFeedList');
+  let particles = [];
+  let levelObjects = [];
+  let levelLength = 4000;
+  let cameraX = 0;
 
-    const adminOverlay = document.getElementById('adminOverlay');
-    const closeAdminBtn = document.getElementById('closeAdminBtn');
-    const submissionList = document.getElementById('submissionList');
-    const adminStats = document.getElementById('adminStats');
-
-    let selectedPhotoDataUrl = null;
-    let latestItems = [];
-
-    function compressImage(file, maxWidth = 420, quality = 0.72) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            let w = img.width;
-            let h = img.height;
-            if (w > maxWidth) {
-              h = Math.round((h * maxWidth) / w);
-              w = maxWidth;
-            }
-            const canvas = document.createElement('canvas');
-            canvas.width = w;
-            canvas.height = h;
-            const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL('image/jpeg', quality));
-          };
-          img.onerror = reject;
-          img.src = e.target.result;
-        };
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
-
-    photoBtn.addEventListener('click', () => {
-      playBeep(520, 'triangle', 0.07);
-      photoInput.click();
-    });
-
-    photoInput.addEventListener('change', async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-
-      try {
-        statusMsg.style.color = '#7dd3fc';
-        statusMsg.textContent = '사진 준비 중...';
-        const compressed = await compressImage(file);
-        selectedPhotoDataUrl = compressed;
-        previewImg.src = compressed;
-        previewBox.classList.add('visible');
-        clearPhotoBtn.classList.add('visible');
-        photoBtn.textContent = '📷 다른 사진 선택';
-        statusMsg.textContent = '';
-        playBeep(640, 'sine', 0.08);
-      } catch (err) {
-        console.error(err);
-        statusMsg.style.color = '#f87171';
-        statusMsg.textContent = '사진을 불러오지 못했습니다.';
-      }
-    });
-
-    function resetPhoto() {
-      selectedPhotoDataUrl = null;
-      photoInput.value = '';
-      previewImg.src = '';
-      previewBox.classList.remove('visible');
-      clearPhotoBtn.classList.remove('visible');
-      photoBtn.textContent = '📷 사진 추가하기 (선택)';
-    }
-
-    clearPhotoBtn.addEventListener('click', () => {
-      resetPhoto();
-      playBeep(300, 'triangle', 0.07);
-    });
-
-    // 제목 10번 클릭 감지 (어드민 창)
-    let clickCount = 0;
-    let clickTimer = null;
-
-    titleTrigger.addEventListener('click', () => {
-      clickCount++;
-      playBeep(400 + clickCount * 40, 'triangle', 0.08);
-
-      clearTimeout(clickTimer);
-      clickTimer = setTimeout(() => {
-        clickCount = 0;
-      }, 2500);
-
-      if (clickCount >= 10) {
-        clickCount = 0;
-        playBeep(880, 'sine', 0.25);
-        openAdminPanel();
-      }
-    });
-
-    // 온라인 전체 목록 렌더링 (메인 화면 + 어드민 화면 동기화)
-    function renderAllViews(items) {
-      latestItems = items;
-      publicCount.textContent = `${items.length}개`;
-      publicFeedList.innerHTML = '';
-
-      if (items.length === 0) {
-        publicFeedList.innerHTML = '<div style="color:#64748b; font-size:13px; text-align:center; padding:14px 0;">아직 올라온 추천이 없어요! 첫 번째로 추천해보세요.</div>';
-      } else {
-        items.forEach((item) => {
-          const card = document.createElement('div');
-          card.className = 'feed-card';
-          const photoHtml = item.photo
-            ? `<img src="${item.photo}" class="feed-photo" alt="${escapeHtml(item.name)} 사진" />`
-            : '';
-          card.innerHTML = `
-            <div class="feed-card-top">
-              <span class="feed-name">🔮 ${escapeHtml(item.name)}</span>
-              <span class="feed-time">${escapeHtml(item.dateStr)}</span>
-            </div>
-            ${photoHtml}
-          `;
-          publicFeedList.appendChild(card);
-        });
-      }
-
-      if (adminOverlay.classList.contains('active')) {
-        renderAdminList(items);
-      }
-    }
-
-    function renderAdminList(items) {
-      adminStats.textContent = isFirebaseConfigured
-        ? `전체 온라인 추천 수: ${items.length}개`
-        : `⚠️ Firebase 미연동 상태 · 총 ${items.length}개`;
-
-      submissionList.innerHTML = '';
-      if (items.length === 0) {
-        submissionList.innerHTML = '<div style="color:#64748b; padding:20px;">추천 내역이 없습니다.</div>';
-        return;
-      }
-
-      items.forEach((item) => {
-        const div = document.createElement('div');
-        div.className = 'feed-card';
-        const photoHtml = item.photo
-          ? `<img src="${item.photo}" class="feed-photo" alt="${escapeHtml(item.name)} 사진" />`
-          : '';
-        div.innerHTML = `
-          <div class="feed-card-top">
-            <div>
-              <div class="feed-name">🔮 ${escapeHtml(item.name)}</div>
-              <div class="feed-time">${escapeHtml(item.dateStr)}</div>
-            </div>
-            <button class="delete-btn">삭제</button>
-          </div>
-          ${photoHtml}
-        `;
-
-        div.querySelector('.delete-btn').addEventListener('click', async () => {
-          playBeep(250, 'sawtooth', 0.1);
-          if (isFirebaseConfigured && db) {
-            await deleteDoc(doc(db, "lily_ball_recommendations", item.id));
-          } else {
-            const localData = JSON.parse(localStorage.getItem('lily_balls_backup') || '[]');
-            const filtered = localData.filter((x) => x.id !== item.id);
-            localStorage.setItem('lily_balls_backup', JSON.stringify(filtered));
-            loadLocalItems();
+  // 스테이지별 테마 및 맵 설계 (타일 단위 X, Y: 0은 바닥 바로 위)
+  const STAGE_CONFIG = {
+    1: {
+      speed: 410,
+      gravity: 2750,
+      jumpForce: -830,
+      bgTop: '#13275c',
+      bgBot: '#09112b',
+      groundCol: '#0d1b42',
+      accent: '#00f2fe',
+      buildMap: () => {
+        const objs = [];
+        const addSpike = (tx, ty = 0) => objs.push({ type: 'spike', x: tx * TILE, y: GROUND_Y - (ty + 1) * TILE, w: TILE, h: TILE });
+        const addBlock = (tx, ty = 0, len = 1) => {
+          for (let i = 0; i < len; i++) {
+            objs.push({ type: 'block', x: (tx + i) * TILE, y: GROUND_Y - (ty + 1) * TILE, w: TILE, h: TILE });
           }
-        });
+        };
 
-        submissionList.appendChild(div);
+        addSpike(14);
+        addSpike(23);
+        addSpike(32); addSpike(33);
+
+        addBlock(42, 0, 4);
+        addSpike(48);
+
+        addBlock(55, 0, 3);
+        addBlock(61, 1, 3);
+        addBlock(67, 2, 4);
+        addSpike(69, 3);
+
+        addSpike(78); addSpike(79);
+        addBlock(87, 0, 2);
+        addSpike(93);
+        addBlock(98, 0, 3);
+        addBlock(104, 1, 4);
+        addSpike(112); addSpike(113);
+
+        return { objs, endX: 124 * TILE };
+      }
+    },
+    2: {
+      speed: 465,
+      gravity: 2950,
+      jumpForce: -860,
+      bgTop: '#361354',
+      bgBot: '#130724',
+      groundCol: '#220b38',
+      accent: '#ff4081',
+      buildMap: () => {
+        const objs = [];
+        const addSpike = (tx, ty = 0) => objs.push({ type: 'spike', x: tx * TILE, y: GROUND_Y - (ty + 1) * TILE, w: TILE, h: TILE });
+        const addBlock = (tx, ty = 0, len = 1) => {
+          for (let i = 0; i < len; i++) {
+            objs.push({ type: 'block', x: (tx + i) * TILE, y: GROUND_Y - (ty + 1) * TILE, w: TILE, h: TILE });
+          }
+        };
+        const addPad = (tx, ty = 0) => objs.push({ type: 'pad', x: tx * TILE, y: GROUND_Y - ty * TILE - 12, w: TILE, h: 12 });
+
+        addSpike(13); addSpike(14);
+        addBlock(21, 0, 3);
+        addSpike(26); addSpike(27);
+
+        // 점프 패드로 높은 발판 올라가기
+        addPad(35, 0);
+        addSpike(36); addSpike(37); addSpike(38);
+        addBlock(40, 2, 5);
+        addSpike(42, 3);
+
+        addBlock(49, 1, 3);
+        addSpike(55); addSpike(56);
+
+        // 연속 계단 점프
+        addBlock(63, 0, 2);
+        addBlock(68, 1, 2);
+        addBlock(73, 2, 2);
+        addBlock(78, 3, 3);
+
+        addPad(86, 0);
+        addSpike(87); addSpike(88); addSpike(89);
+        addBlock(92, 2, 4);
+        addSpike(101); addSpike(102);
+        addBlock(109, 0, 3);
+        addSpike(115); addSpike(116);
+
+        return { objs, endX: 128 * TILE };
+      }
+    },
+    3: {
+      speed: 525,
+      gravity: 3150,
+      jumpForce: -890,
+      bgTop: '#520f1e',
+      bgBot: '#1a0409',
+      groundCol: '#330812',
+      accent: '#ffab00',
+      buildMap: () => {
+        const objs = [];
+        const addSpike = (tx, ty = 0) => objs.push({ type: 'spike', x: tx * TILE, y: GROUND_Y - (ty + 1) * TILE, w: TILE, h: TILE });
+        const addBlock = (tx, ty = 0, len = 1) => {
+          for (let i = 0; i < len; i++) {
+            objs.push({ type: 'block', x: (tx + i) * TILE, y: GROUND_Y - (ty + 1) * TILE, w: TILE, h: TILE });
+          }
+        };
+        const addPad = (tx, ty = 0) => objs.push({ type: 'pad', x: tx * TILE, y: GROUND_Y - ty * TILE - 12, w: TILE, h: 12 });
+        const addOrb = (tx, ty = 2) => objs.push({ type: 'orb', x: tx * TILE + TILE/2, y: GROUND_Y - ty * TILE - TILE/2, r: 18, used: false });
+
+        addSpike(13); addSpike(14);
+        addBlock(20, 0, 2);
+        addSpike(22); addSpike(23);
+        addBlock(26, 1, 3);
+
+        // 공중 점프 링(Orb) 구간
+        addSpike(33); addSpike(34); addSpike(35); addSpike(36);
+        addOrb(35, 2);
+        addBlock(40, 2, 4);
+        addSpike(42, 3);
+
+        addPad(49, 0);
+        addSpike(50); addSpike(51); addSpike(52);
+        addBlock(55, 2, 3);
+        addOrb(61, 3);
+        addSpike(59); addSpike(60); addSpike(61); addSpike(62); addSpike(63);
+        addBlock(66, 3, 4);
+
+        // 고속 3단 가시 & 연속 장애물
+        addSpike(76); addSpike(77); addSpike(78);
+        addBlock(85, 0, 2);
+        addBlock(90, 1, 2);
+        addOrb(95, 2.5);
+        addSpike(93); addSpike(94); addSpike(95); addSpike(96);
+        addBlock(99, 2, 3);
+        addSpike(107); addSpike(108); addSpike(109);
+
+        return { objs, endX: 122 * TILE };
+      }
+    }
+  };
+
+  function startStage(stageNum, resetAttempt = true) {
+    initAudio();
+    currentStage = stageNum;
+    if (resetAttempt) attempt = 1;
+
+    lobbyScreen.classList.add('hidden');
+    selectScreen.classList.add('hidden');
+    clearScreen.classList.add('hidden');
+    hud.classList.remove('hidden');
+
+    resetRun();
+    gameState = 'playing';
+    startBGM(stageNum);
+  }
+
+  function resetRun() {
+    const cfg = STAGE_CONFIG[currentStage];
+    const mapData = cfg.buildMap();
+    levelObjects = mapData.objs;
+    levelLength = mapData.endX;
+
+    cameraX = 0;
+    player.y = GROUND_Y - player.size;
+    player.vy = 0;
+    player.rotation = 0;
+    player.onGround = true;
+    player.trail = [];
+    particles = [];
+    isDead = false;
+    deadTimer = 0;
+  }
+
+  function spawnCrashParticles(x, y, color) {
+    for (let i = 0; i < 28; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const spd = 120 + Math.random() * 420;
+      particles.push({
+        x: x + TILE / 2,
+        y: y + TILE / 2,
+        vx: Math.cos(angle) * spd,
+        vy: Math.sin(angle) * spd - 120,
+        size: 5 + Math.random() * 8,
+        life: 0.55 + Math.random() * 0.25,
+        maxLife: 0.8,
+        color
       });
     }
+  }
 
-    function loadLocalItems() {
-      const localData = JSON.parse(localStorage.getItem('lily_balls_backup') || '[]');
-      renderAllViews(localData);
+  function triggerDeath() {
+    if (isDead) return;
+    isDead = true;
+    deadTimer = 0.65;
+    shakeTime = 0.25;
+    playCrashSound();
+    spawnCrashParticles(player.x, player.y, STAGE_CONFIG[currentStage].accent);
+
+    // 최고 기록 갱신
+    const pct = Math.min(99, Math.floor((cameraX / levelLength) * 100));
+    if (pct > (bestProgress[currentStage] || 0)) {
+      bestProgress[currentStage] = pct;
+      localStorage.setItem('geo_rush_best', JSON.stringify(bestProgress));
+      updateProgressUI();
     }
+  }
 
-    // 실시간 구독 시작
-    if (isFirebaseConfigured && db) {
-      const q = query(collection(db, "lily_ball_recommendations"), orderBy("createdAt", "desc"));
-      onSnapshot(q, (snapshot) => {
-        const items = [];
-        snapshot.forEach((docSnap) => {
-          const data = docSnap.data();
-          const dateStr = data.createdAt
-            ? data.createdAt.toDate().toLocaleString('ko-KR')
-            : '방금 전';
-          items.push({
-            id: docSnap.id,
-            name: data.name || '',
-            photo: data.photo || null,
-            dateStr
-          });
-        });
-        renderAllViews(items);
-      });
+  function triggerClear() {
+    gameState = 'clear';
+    stopBGM();
+    playClearSound();
+    hud.classList.add('hidden');
+
+    bestProgress[currentStage] = 100;
+    localStorage.setItem('geo_rush_best', JSON.stringify(bestProgress));
+    updateProgressUI();
+
+    document.getElementById('clear-stats').textContent = `${currentStage}단계 완료! (총 시도 횟수: ${attempt}번)`;
+    const nextBtn = document.getElementById('btn-next-stage');
+    if (currentStage < 3) {
+      nextBtn.classList.remove('hidden');
+      nextBtn.textContent = `${currentStage + 1}단계 도전 →`;
     } else {
-      loadLocalItems();
+      nextBtn.classList.add('hidden');
+    }
+    clearScreen.classList.remove('hidden');
+  }
+
+  // 입력 처리
+  function pressJump() {
+    if (gameState !== 'playing' || isDead) return;
+    isHoldingJump = true;
+    jumpJustPressed = true;
+  }
+  function releaseJump() {
+    isHoldingJump = false;
+  }
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      if (!e.repeat) pressJump();
+    }
+  });
+  window.addEventListener('keyup', (e) => {
+    if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+      releaseJump();
+    }
+  });
+  canvas.addEventListener('mousedown', pressJump);
+  window.addEventListener('mouseup', releaseJump);
+  canvas.addEventListener('touchstart', (e) => { e.preventDefault(); pressJump(); }, { passive: false });
+  window.addEventListener('touchend', releaseJump);
+
+  // 버튼 이벤트
+  document.getElementById('btn-to-select').addEventListener('click', () => {
+    initAudio();
+    playTone(520, 'sine', 0.1, 0.1);
+    lobbyScreen.classList.add('hidden');
+    selectScreen.classList.remove('hidden');
+    gameState = 'select';
+  });
+
+  document.getElementById('btn-back-lobby').addEventListener('click', () => {
+    selectScreen.classList.add('hidden');
+    lobbyScreen.classList.remove('hidden');
+    gameState = 'lobby';
+  });
+
+  document.querySelectorAll('.stage-card').forEach(card => {
+    card.addEventListener('click', () => {
+      const stg = parseInt(card.dataset.stage, 10);
+      startStage(stg, true);
+    });
+  });
+
+  document.getElementById('btn-pause-menu').addEventListener('click', () => {
+    stopBGM();
+    hud.classList.add('hidden');
+    selectScreen.classList.add('hidden');
+    clearScreen.classList.add('hidden');
+    lobbyScreen.classList.remove('hidden');
+    gameState = 'lobby';
+  });
+
+  document.getElementById('btn-clear-stages').addEventListener('click', () => {
+    clearScreen.classList.add('hidden');
+    selectScreen.classList.remove('hidden');
+    gameState = 'select';
+  });
+
+  document.getElementById('btn-next-stage').addEventListener('click', () => {
+    if (currentStage < 3) startStage(currentStage + 1, true);
+  });
+
+  // 메인 업데이트 루프
+  function update(dt) {
+    if (shakeTime > 0) shakeTime -= dt;
+
+    // 파티클 업데이트
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 1200 * dt;
+      p.life -= dt;
+      if (p.life <= 0) particles.splice(i, 1);
     }
 
-    // 제출 처리
-    async function handleSubmit() {
-      const name = ballNameInput.value.trim();
-      if (!name) {
-        playBeep(180, 'sawtooth', 0.15);
-        mainCard.classList.remove('shake');
-        void mainCard.offsetWidth;
-        mainCard.classList.add('shake');
-        statusMsg.style.color = '#f87171';
-        statusMsg.textContent = '공 이름을 먼저 입력해주세요!';
-        return;
+    if (gameState !== 'playing') return;
+
+    if (isDead) {
+      deadTimer -= dt;
+      if (deadTimer <= 0) {
+        attempt++;
+        resetRun();
       }
+      return;
+    }
 
-      submitBtn.disabled = true;
-      statusMsg.style.color = '#38bdf8';
-      statusMsg.textContent = '온라인에 등록 중...';
+    const cfg = STAGE_CONFIG[currentStage];
+    cameraX += cfg.speed * dt;
 
-      try {
-        if (isFirebaseConfigured && db) {
-          await addDoc(collection(db, "lily_ball_recommendations"), {
-            name: name,
-            photo: selectedPhotoDataUrl || null,
-            createdAt: serverTimestamp()
-          });
-        } else {
-          const localData = JSON.parse(localStorage.getItem('lily_balls_backup') || '[]');
-          localData.unshift({
-            id: Date.now().toString(),
-            name,
-            photo: selectedPhotoDataUrl || null,
-            dateStr: new Date().toLocaleString('ko-KR')
-          });
-          localStorage.setItem('lily_balls_backup', JSON.stringify(localData));
-          loadLocalItems();
+    // 클리어 체크
+    if (cameraX >= levelLength) {
+      triggerClear();
+      return;
+    }
+
+    // 진행률 HUD 업데이트
+    const progressPct = Math.min(100, Math.floor((cameraX / levelLength) * 100));
+    hudFill.style.width = progressPct + '%';
+    hudPercent.textContent = progressPct + '%';
+
+    // 공중 점프 링(Orb) 판정
+    if (jumpJustPressed) {
+      for (const obj of levelObjects) {
+        if (obj.type === 'orb' && !obj.used) {
+          const ox = obj.x - cameraX;
+          const oy = obj.y;
+          const px = player.x + player.size / 2;
+          const py = player.y + player.size / 2;
+          const dist = Math.hypot(ox - px, oy - py);
+          if (dist < obj.r + 34) {
+            obj.used = true;
+            player.vy = cfg.jumpForce * 0.96;
+            player.onGround = false;
+            playPadSound();
+            jumpJustPressed = false;
+            break;
+          }
         }
-
-        playBeep(660, 'sine', 0.12);
-        setTimeout(() => playBeep(880, 'sine', 0.18), 90);
-        ballNameInput.value = '';
-        resetPhoto();
-        statusMsg.style.color = '#4ade80';
-        statusMsg.textContent = `✅ "${name}" 등록 완료! 아래 목록에 바로 반영됐어요.`;
-      } catch (err) {
-        console.error(err);
-        statusMsg.style.color = '#f87171';
-        statusMsg.textContent = '등록 중 오류가 발생했습니다.';
-      } finally {
-        submitBtn.disabled = false;
       }
     }
 
-    submitBtn.addEventListener('click', handleSubmit);
-    ballNameInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') handleSubmit();
-    });
+    // 바닥/블록 점프 처리 (꾹 누르기 연속 점프 지원)
+    if (isHoldingJump && player.onGround) {
+      player.vy = cfg.jumpForce;
+      player.onGround = false;
+      playJumpSound();
+    }
+    jumpJustPressed = false;
 
-    function openAdminPanel() {
-      adminOverlay.classList.add('active');
-      renderAdminList(latestItems);
+    // 중력 적용
+    const prevBottom = player.y + player.size;
+    player.vy += cfg.gravity * dt;
+    player.y += player.vy * dt;
+    player.onGround = false;
+
+    // 기본 바닥 충돌
+    if (player.y + player.size >= GROUND_Y) {
+      player.y = GROUND_Y - player.size;
+      player.vy = 0;
+      player.onGround = true;
     }
 
-    closeAdminBtn.addEventListener('click', () => {
-      adminOverlay.classList.remove('active');
-    });
+    // 오브젝트 충돌 검사
+    const pLeft = player.x + 5;
+    const pRight = player.x + player.size - 5;
+    const pTop = player.y + 5;
+    const pBottom = player.y + player.size;
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
+    for (const obj of levelObjects) {
+      const oLeft = obj.x - cameraX;
+      const oRight = oLeft + (obj.w || 0);
+      if (oRight < -60 || oLeft > canvas.width + 60) continue;
+
+      if (obj.type === 'block') {
+        const bTop = obj.y;
+        const bBottom = obj.y + obj.h;
+        if (pRight > oLeft + 4 && pLeft < oRight - 4 && pBottom > bTop && pTop < bBottom) {
+          // 위에서 착지했는지 판별
+          if (prevBottom <= bTop + 14 && player.vy >= 0) {
+            player.y = bTop - player.size;
+            player.vy = 0;
+            player.onGround = true;
+          } else {
+            // 블록 정면 충돌 시 게임 오버
+            triggerDeath();
+            return;
+          }
+        }
+      } else if (obj.type === 'spike') {
+        // 가시는 판정을 실제 그림보다 작게 설정해 공정한 느낌 제공
+        const sLeft = oLeft + 11;
+        const sRight = oRight - 11;
+        const sTop = obj.y + 12;
+        const sBottom = obj.y + obj.h - 2;
+        if (pRight > sLeft && pLeft < sRight && pBottom > sTop && pTop < sBottom) {
+          triggerDeath();
+          return;
+        }
+      } else if (obj.type === 'pad') {
+        if (pRight > oLeft && pLeft < oRight && pBottom >= obj.y && pTop <= obj.y + obj.h) {
+          player.vy = cfg.jumpForce * 1.28;
+          player.onGround = false;
+          playPadSound();
+        }
+      }
     }
-  </script>
+
+    // 큐브 회전 및 착지 각도 정렬
+    if (!player.onGround) {
+      player.rotation += 7.2 * dt;
+    } else {
+      const snap = Math.PI / 2;
+      player.rotation = Math.round(player.rotation / snap) * snap;
+    }
+
+    // 잔상(Trail) 기록
+    player.trail.push({ x: player.x, y: player.y, alpha: 0.45 });
+    if (player.trail.length > 10) player.trail.shift();
+    player.trail.forEach(t => {
+      t.x -= cfg.speed * dt;
+      t.alpha -= 1.8 * dt;
+    });
+  }
+
+  // 렌더링
+  function draw() {
+    const cfg = STAGE_CONFIG[currentStage];
+    ctx.save();
+
+    if (shakeTime > 0) {
+      const mag = 8 * (shakeTime / 0.25);
+      ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+    }
+
+    // 배경 그라데이션
+    const grad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
+    grad.addColorStop(0, cfg.bgTop);
+    grad.addColorStop(1, cfg.bgBot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 배경 그리드 패턴 (시차 스크롤)
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+    ctx.lineWidth = 1;
+    const gridOffset = (cameraX * 0.35) % 80;
+    for (let x = -gridOffset; x < canvas.width; x += 80) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, GROUND_Y);
+      ctx.stroke();
+    }
+    for (let y = 40; y < GROUND_Y; y += 80) {
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(canvas.width, y);
+      ctx.stroke();
+    }
+
+    // 바닥 렌더링
+    ctx.fillStyle = cfg.groundCol;
+    ctx.fillRect(0, GROUND_Y, canvas.width, canvas.height - GROUND_Y);
+
+    ctx.strokeStyle = cfg.accent;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(0, GROUND_Y);
+    ctx.lineTo(canvas.width, GROUND_Y);
+    ctx.stroke();
+
+    // 바닥 타일 무늬
+    const gOffset = cameraX % TILE;
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1;
+    for (let x = -gOffset; x < canvas.width; x += TILE) {
+      ctx.strokeRect(x, GROUND_Y, TILE, TILE);
+      ctx.strokeRect(x, GROUND_Y + TILE, TILE, TILE);
+    }
+
+    // 시도 횟수 텍스트 (맵 시작 부근)
+    if (gameState === 'playing') {
+      const textX = 340 - cameraX;
+      if (textX > -300) {
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+        ctx.font = '900 32px sans-serif';
+        ctx.fillText(`ATTEMPT ${attempt}`, textX, 190);
+      }
+
+      // 결승선(Finish Line) 게이트
+      const finishX = levelLength - cameraX + player.x;
+      if (finishX < canvas.width + 100) {
+        ctx.fillStyle = 'rgba(0, 230, 118, 0.25)';
+        ctx.fillRect(finishX, 0, 40, GROUND_Y);
+        ctx.strokeStyle = '#00e676';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(finishX, 0, 40, GROUND_Y);
+      }
+    }
+
+    // 맵 오브젝트 렌더링
+    for (const obj of levelObjects) {
+      const sx = obj.x - cameraX;
+      if (sx < -80 || sx > canvas.width + 80) continue;
+
+      if (obj.type === 'block') {
+        ctx.fillStyle = '#0c1226';
+        ctx.fillRect(sx, obj.y, obj.w, obj.h);
+        ctx.strokeStyle = cfg.accent;
+        ctx.lineWidth = 2.5;
+        ctx.strokeRect(sx + 1, obj.y + 1, obj.w - 2, obj.h - 2);
+        ctx.strokeStyle = 'rgba(255,255,255,0.2)';
+        ctx.strokeRect(sx + 8, obj.y + 8, obj.w - 16, obj.h - 16);
+      } else if (obj.type === 'spike') {
+        ctx.fillStyle = '#0b0e1c';
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.moveTo(sx, obj.y + obj.h);
+        ctx.lineTo(sx + obj.w / 2, obj.y);
+        ctx.lineTo(sx + obj.w, obj.y + obj.h);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // 내부 네온 삼각형
+        ctx.fillStyle = cfg.accent;
+        ctx.beginPath();
+        ctx.moveTo(sx + 10, obj.y + obj.h - 5);
+        ctx.lineTo(sx + obj.w / 2, obj.y + 13);
+        ctx.lineTo(sx + obj.w - 10, obj.y + obj.h - 5);
+        ctx.closePath();
+        ctx.fill();
+      } else if (obj.type === 'pad') {
+        ctx.fillStyle = '#ffd600';
+        ctx.shadowColor = '#ffd600';
+        ctx.shadowBlur = 12;
+        ctx.fillRect(sx + 4, obj.y, obj.w - 8, obj.h);
+        ctx.shadowBlur = 0;
+      } else if (obj.type === 'orb') {
+        ctx.save();
+        ctx.strokeStyle = obj.used ? 'rgba(255,255,255,0.3)' : '#ffd600';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sx, obj.y, obj.r + 5, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = obj.used ? 'rgba(255,214,0,0.25)' : '#ffd600';
+        ctx.beginPath();
+        ctx.arc(sx, obj.y, obj.r - 3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 플레이어 잔상 & 큐브 렌더링
+    if (gameState === 'playing' && !isDead) {
+      player.trail.forEach(t => {
+        if (t.alpha > 0) {
+          ctx.fillStyle = `rgba(0, 242, 254, ${t.alpha * 0.4})`;
+          ctx.fillRect(t.x + 6, t.y + 6, player.size - 12, player.size - 12);
+        }
+      });
+
+      ctx.save();
+      ctx.translate(player.x + player.size / 2, player.y + player.size / 2);
+      ctx.rotate(player.rotation);
+
+      // 큐브 외곽 및 얼굴 디자인
+      ctx.fillStyle = '#ffd600';
+      ctx.fillRect(-player.size / 2, -player.size / 2, player.size, player.size);
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-player.size / 2, -player.size / 2, player.size, player.size);
+
+      // 눈 & 입 (지오메트리 대쉬 아이콘 스타일)
+      ctx.fillStyle = '#00e5ff';
+      ctx.fillRect(-11, -9, 8, 8);
+      ctx.fillRect(3, -9, 8, 8);
+      ctx.fillRect(-11, 4, 22, 6);
+      ctx.restore();
+    }
+
+    // 폭발 파티클 렌더링
+    for (const p of particles) {
+      ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+      ctx.fillStyle = p.color;
+      ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  let lastTime = performance.now();
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+})();
+</script>
 </body>
 </html>
