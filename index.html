@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>릴리 볼파이트 공 추천</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, Roboto, sans-serif;
+      user-select: none;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e1b4b, #090d16 80%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.12);
+      border-radius: 28px;
+      padding: 32px 24px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(139, 92, 246, 0.15);
+      backdrop-filter: blur(12px);
+      position: relative;
+    }
+
+    /* 상단 타이틀 (10번 클릭 트리거) */
+    #titleTrigger {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      background: linear-gradient(135deg, #f472b6, #a855f7, #38bdf8);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      cursor: pointer;
+      display: inline-block;
+      margin-bottom: 24px;
+      transition: transform 0.1s ease;
+    }
+
+    #titleTrigger:active {
+      transform: scale(0.95);
+    }
+
+    /* 가운데 공 캐릭터 영역 */
+    .ball-showcase {
+      position: relative;
+      width: 170px;
+      height: 170px;
+      margin: 0 auto 28px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .ball-glow {
+      position: absolute;
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(168, 85, 247, 0.65), transparent 70%);
+      filter: blur(12px);
+      animation: pulse 2.5s infinite ease-in-out;
+    }
+
+    /* 커스텀 볼 캐릭터 그래픽 (SVG) */
+    .ball-character {
+      width: 140px;
+      height: 140px;
+      position: relative;
+      z-index: 2;
+      animation: float 3s infinite ease-in-out;
+      filter: drop-shadow(0 12px 15px rgba(0, 0, 0, 0.5));
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-10px) rotate(3deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.7; }
+      50% { transform: scale(1.18); opacity: 1; }
+    }
+
+    /* 입력창 및 버튼 */
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 16px 18px;
+      border-radius: 16px;
+      border: 2px solid rgba(168, 85, 247, 0.4);
+      background: rgba(15, 23, 42, 0.8);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      text-align: center;
+      outline: none;
+      transition: all 0.2s ease;
+    }
+
+    input[type="text"]::placeholder {
+      color: #64748b;
+      font-weight: 500;
+    }
+
+    input[type="text"]:focus {
+      border-color: #ec4899;
+      box-shadow: 0 0 18px rgba(236, 72, 153, 0.35);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 16px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #ec4899, #8b5cf6);
+      color: white;
+      font-size: 18px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(236, 72, 153, 0.4);
+      transition: transform 0.12s ease, filter 0.2s ease;
+    }
+
+    .submit-btn:hover {
+      filter: brightness(1.1);
+    }
+
+    .submit-btn:active {
+      transform: scale(0.96);
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* 상태 메시지 토스트 */
+    #statusMsg {
+      margin-top: 14px;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 20px;
+      color: #38bdf8;
+    }
+
+    /* 어드민 모달 패널 */
+    .admin-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      z-index: 999;
+    }
+
+    .admin-overlay.active {
+      display: flex;
+    }
+
+    .admin-panel {
+      width: 100%;
+      max-width: 460px;
+      max-height: 82vh;
+      background: #0f172a;
+      border: 2px solid #8b5cf6;
+      border-radius: 24px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 40px rgba(139, 92, 246, 0.5);
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .admin-header h2 {
+      font-size: 20px;
+      font-weight: 900;
+      color: #f472b6;
+    }
+
+    .close-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #fff;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .admin-stats {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      text-align: left;
+    }
+
+    .submission-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 4px;
+    }
+
+    .submission-item {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      text-align: left;
+    }
+
+    .item-info {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .item-date {
+      font-size: 11px;
+      color: #94a3b8;
+    }
+
+    .delete-btn {
+      background: rgba(239, 68, 68, 0.2);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: #ef4444;
+      color: white;
+    }
+
+    /* 화면 흔들림 효과 */
+    .shake {
+      animation: shakeAnim 0.3s ease;
+    }
+
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      50% { transform: translateX(6px); }
+      75% { transform: translateX(-4px); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container" id="mainCard">
+    <!-- 상단 타이틀 (10번 클릭 시 어드민 오픈) -->
+    <h1 id="titleTrigger">릴리 볼파이트 공 추천</h1>
+
+    <!-- 가운데 릴리 스타일 볼 캐릭터 -->
+    <div class="ball-showcase">
+      <div class="ball-glow"></div>
+      <svg class="ball-character" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="ballGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#c084fc" />
+            <stop offset="55%" stop-color="#7e22ce" />
+            <stop offset="100%" stop-color="#3b0764" />
+          </radialGradient>
+          <linearGradient id="visorGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#38bdf8" />
+            <stop offset="100%" stop-color="#ec4899" />
+          </linearGradient>
+        </defs>
+        <!-- 공 본체 -->
+        <circle cx="100" cy="100" r="82" fill="url(#ballGrad)" stroke="#f472b6" stroke-width="5"/>
+        <!-- 반사광 -->
+        <ellipse cx="68" cy="56" rx="22" ry="11" transform="rotate(-25 68 56)" fill="rgba(255,255,255,0.35)"/>
+        <!-- 릴리 컨셉 뾰족 뿔/귀 장식 -->
+        <polygon points="36,48 56,22 72,42" fill="#f472b6" stroke="#3b0764" stroke-width="4" stroke-linejoin="round"/>
+        <polygon points="164,48 144,22 128,42" fill="#f472b6" stroke="#3b0764" stroke-width="4" stroke-linejoin="round"/>
+        <!-- 바이저 / 눈 영역 -->
+        <rect x="44" y="78" width="112" height="42" rx="21" fill="#090d16" stroke="url(#visorGrad)" stroke-width="4"/>
+        <!-- 빛나는 두 눈 -->
+        <circle cx="76" cy="99" r="10" fill="#38bdf8"/>
+        <circle cx="124" cy="99" r="10" fill="#f472b6"/>
+        <circle cx="79" cy="96" r="3.5" fill="#ffffff"/>
+        <circle cx="127" cy="96" r="3.5" fill="#ffffff"/>
+      </svg>
+    </div>
+
+    <!-- 입력 폼 -->
+    <div class="input-group">
+      <input type="text" id="ballNameInput" placeholder="추천할 공 이름을 적어주세요!" maxlength="20" autocomplete="off" />
+      <button class="submit-btn" id="submitBtn">제출하기</button>
+    </div>
+
+    <div id="statusMsg"></div>
+  </div>
+
+  <!-- 어드민 패널 -->
+  <div class="admin-overlay" id="adminOverlay">
+    <div class="admin-panel">
+      <div class="admin-header">
+        <h2>👑 어드민 추천 목록</h2>
+        <button class="close-btn" id="closeAdminBtn">✕</button>
+      </div>
+      <div class="admin-stats" id="adminStats">데이터 불러오는 중...</div>
+      <div class="submission-list" id="submissionList"></div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK (온라인 전체 공유용) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      query,
+      orderBy,
+      deleteDoc,
+      doc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    // =========================================================================
+    // [필수 설정] 본인의 Firebase 콘솔에서 복사한 firebaseConfig로 교체하세요!
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "여기에_API_KEY_입력",
+      authDomain: "여기에_PROJECT_ID.firebaseapp.com",
+      projectId: "여기에_PROJECT_ID",
+      storageBucket: "여기에_PROJECT_ID.appspot.com",
+      messagingSenderId: "여기에_SENDER_ID",
+      appId: "여기에_APP_ID"
+    };
+
+    // 효과음 (Web Audio API)
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    function playBeep(freq, type = 'sine', duration = 0.1) {
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+      gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start();
+      osc.stop(audioCtx.currentTime + duration);
+    }
+
+    // Firebase 초기화
+    let db = null;
+    let isFirebaseConfigured = !firebaseConfig.apiKey.includes("여기에_");
+
+    if (isFirebaseConfigured) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+    }
+
+    // 요소 참조
+    const titleTrigger = document.getElementById('titleTrigger');
+    const ballNameInput = document.getElementById('ballNameInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const statusMsg = document.getElementById('statusMsg');
+    const mainCard = document.getElementById('mainCard');
+    const adminOverlay = document.getElementById('adminOverlay');
+    const closeAdminBtn = document.getElementById('closeAdminBtn');
+    const submissionList = document.getElementById('submissionList');
+    const adminStats = document.getElementById('adminStats');
+
+    // 1. 제목 10번 클릭 감지
+    let clickCount = 0;
+    let clickTimer = null;
+
+    titleTrigger.addEventListener('click', () => {
+      clickCount++;
+      playBeep(400 + clickCount * 40, 'triangle', 0.08);
+
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
+        clickCount = 0;
+      }, 2500); // 2.5초 안에 연속 클릭 유지
+
+      if (clickCount >= 10) {
+        clickCount = 0;
+        playBeep(880, 'sine', 0.25);
+        openAdminPanel();
+      }
+    });
+
+    // 2. 공 이름 제출
+    async function handleSubmit() {
+      const name = ballNameInput.value.trim();
+      if (!name) {
+        playBeep(180, 'sawtooth', 0.15);
+        mainCard.classList.remove('shake');
+        void mainCard.offsetWidth;
+        mainCard.classList.add('shake');
+        statusMsg.style.color = '#f87171';
+        statusMsg.textContent = '공 이름을 먼저 입력해주세요!';
+        return;
+      }
+
+      submitBtn.disabled = true;
+      statusMsg.style.color = '#38bdf8';
+      statusMsg.textContent = '전송 중...';
+
+      try {
+        if (isFirebaseConfigured && db) {
+          await addDoc(collection(db, "lily_ball_recommendations"), {
+            name: name,
+            createdAt: serverTimestamp()
+          });
+        } else {
+          // Firebase 미설정 시 로컬 테스트용 fallback
+          const localData = JSON.parse(localStorage.getItem('lily_balls_backup') || '[]');
+          localData.unshift({ id: Date.now().toString(), name, time: new Date().toLocaleString() });
+          localStorage.setItem('lily_balls_backup', JSON.stringify(localData));
+        }
+
+        playBeep(660, 'sine', 0.12);
+        setTimeout(() => playBeep(880, 'sine', 0.18), 90);
+        ballNameInput.value = '';
+        statusMsg.style.color = '#4ade80';
+        statusMsg.textContent = `✅ "${name}" 추천이 등록되었습니다!`;
+      } catch (err) {
+        console.error(err);
+        statusMsg.style.color = '#f87171';
+        statusMsg.textContent = '오류가 발생했습니다. Firebase 설정을 확인해주세요.';
+      } finally {
+        submitBtn.disabled = false;
+      }
+    }
+
+    submitBtn.addEventListener('click', handleSubmit);
+    ballNameInput.addEventListener('keypress', (e) => {
+      if (e.key === 'Enter') handleSubmit();
+    });
+
+    // 3. 어드민 패널 열기 및 실시간 목록 불러오기
+    let unsubscribe = null;
+
+    function openAdminPanel() {
+      adminOverlay.classList.add('active');
+
+      if (isFirebaseConfigured && db) {
+        const q = query(collection(db, "lily_ball_recommendations"), orderBy("createdAt", "desc"));
+        unsubscribe = onSnapshot(q, (snapshot) => {
+          adminStats.textContent = `전체 온라인 추천 수: ${snapshot.size}개`;
+          submissionList.innerHTML = '';
+
+          if (snapshot.empty) {
+            submissionList.innerHTML = '<div style="color:#64748b; padding:20px;">아직 추천된 공이 없습니다.</div>';
+            return;
+          }
+
+          snapshot.forEach((docSnap) => {
+            const data = docSnap.data();
+            const dateStr = data.createdAt
+              ? data.createdAt.toDate().toLocaleString('ko-KR')
+              : '방금 전';
+            renderItem(docSnap.id, data.name, dateStr, true);
+          });
+        });
+      } else {
+        // Firebase 미설정 상태 안내 및 로컬 데이터 표시
+        const localData = JSON.parse(localStorage.getItem('lily_balls_backup') || '[]');
+        adminStats.innerHTML = `<span style="color:#fbbf24;">⚠️ Firebase 미연동 상태 (현재 기기만 표시됨)</span> · 총 ${localData.length}개`;
+        submissionList.innerHTML = '';
+        localData.forEach((item) => {
+          renderItem(item.id, item.name, item.time, false);
+        });
+      }
+    }
+
+    function renderItem(id, name, dateStr, isCloud) {
+      const div = document.createElement('div');
+      div.className = 'submission-item';
+      div.innerHTML = `
+        <div class="item-info">
+          <span class="item-name">🔮 ${escapeHtml(name)}</span>
+          <span class="item-date">${dateStr}</span>
+        </div>
+        <button class="delete-btn">삭제</button>
+      `;
+
+      div.querySelector('.delete-btn').addEventListener('click', async () => {
+        playBeep(250, 'sawtooth', 0.1);
+        if (isCloud) {
+          await deleteDoc(doc(db, "lily_ball_recommendations", id));
+        } else {
+          const localData = JSON.parse(localStorage.getItem('lily_balls_backup') || '[]');
+          const filtered = localData.filter((x) => x.id !== id);
+          localStorage.setItem('lily_balls_backup', JSON.stringify(filtered));
+          openAdminPanel();
+        }
+      });
+
+      submissionList.appendChild(div);
+    }
+
+    closeAdminBtn.addEventListener('click', () => {
+      adminOverlay.classList.remove('active');
+      if (unsubscribe) {
+        unsubscribe();
+        unsubscribe = null;
+      }
+    });
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+  </script>
+</body>
+</html>
